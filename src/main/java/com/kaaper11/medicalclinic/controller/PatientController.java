@@ -40,4 +40,9 @@ public class PatientController {
     Patient updatePatient(@RequestBody Patient patient) {
         return patientService.updatePatient(patient);
     }
+
+    @PatchMapping("/{email}")
+    Patient updatePassword(@PathVariable String email, @RequestBody String password) {
+        return patientService.updatePassword(email, password);
+    }
 }

@@ -34,4 +34,9 @@ public class PatientService {
         return patientRepository.updateByEmail(patient)
                 .orElseThrow(PatientNotFoundException::new);
     }
+
+    public Patient updatePassword(String email, String password) {
+        return patientRepository.updatePassword(email, password)
+                .orElseThrow(PatientNotFoundException::new);
+    }
 }

@@ -36,9 +36,18 @@ public class PatientRepository {
                 .filter(patient -> patient.getEmail().equals(updatePatient.getEmail()))
                 .findFirst()
                 .map(patient -> {
-                    patients.remove(patient);
-                    patients.add(updatePatient);
+                    patients.set(patients.indexOf(patient), updatePatient);
                     return updatePatient;
+                });
+    }
+
+    public Optional<Patient> updatePassword(String email, String password) {
+        return patients.stream()
+                .filter(patient -> patient.getEmail().equals(email))
+                .findFirst()
+                .map(patient -> {
+                    patient.setPassword(password);
+                    return patient;
                 });
     }
 }
