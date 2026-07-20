@@ -30,24 +30,4 @@ public class PatientRepository {
     public void delete(String email) {
         patients.removeIf(patient -> patient.getEmail().equals(email));
     }
-
-    public Optional<Patient> updateByEmail(Patient updatePatient) {
-        return patients.stream()
-                .filter(patient -> patient.getEmail().equals(updatePatient.getEmail()))
-                .findFirst()
-                .map(patient -> {
-                    patients.set(patients.indexOf(patient), updatePatient);
-                    return updatePatient;
-                });
-    }
-
-    public Optional<Patient> updatePassword(String email, String password) {
-        return patients.stream()
-                .filter(patient -> patient.getEmail().equals(email))
-                .findFirst()
-                .map(patient -> {
-                    patient.setPassword(password);
-                    return patient;
-                });
-    }
 }

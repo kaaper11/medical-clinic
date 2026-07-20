@@ -1,5 +1,6 @@
 package com.kaaper11.medicalclinic.controller;
 
+import com.kaaper11.medicalclinic.dto.PasswordRequest;
 import com.kaaper11.medicalclinic.model.Patient;
 import com.kaaper11.medicalclinic.service.PatientService;
 import lombok.RequiredArgsConstructor;
@@ -36,13 +37,15 @@ public class PatientController {
         patientService.deletePatient(email);
     }
 
-    @PutMapping
-    Patient updatePatient(@RequestBody Patient patient) {
-        return patientService.updatePatient(patient);
+    @PutMapping("/{email}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void updatePatient(@PathVariable String email, @RequestBody Patient patient) {
+        patientService.updatePatient(email, patient);
     }
 
     @PatchMapping("/{email}")
-    Patient updatePassword(@PathVariable String email, @RequestBody String password) {
-        return patientService.updatePassword(email, password);
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void updatePassword(@PathVariable String email, @RequestBody PasswordRequest passwordRequest) {
+        patientService.updatePassword(email, passwordRequest.password());
     }
 }

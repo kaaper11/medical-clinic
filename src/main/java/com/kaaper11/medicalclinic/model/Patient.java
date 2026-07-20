@@ -4,11 +4,11 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
 
+@Setter
 @AllArgsConstructor
 @Getter
 public class Patient {
     private String email;
-    @Setter
     private String password;
     private String idCardNo;
     private String firstName;

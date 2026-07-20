@@ -30,13 +30,23 @@ public class PatientService {
         patientRepository.delete(email);
     }
 
-    public Patient updatePatient(Patient patient) {
-        return patientRepository.updateByEmail(patient)
+    public void updatePatient(String email, Patient updatedPatient) {
+        Patient patient = patientRepository.findByEmail(email)
                 .orElseThrow(PatientNotFoundException::new);
+
+        patient.setEmail(updatedPatient.getEmail());
+        patient.setPassword(updatedPatient.getPassword());
+        patient.setIdCardNo(updatedPatient.getIdCardNo());
+        patient.setFirstName(updatedPatient.getFirstName());
+        patient.setLastName(updatedPatient.getLastName());
+        patient.setPhoneNumber(updatedPatient.getPhoneNumber());
+        patient.setBirthday(updatedPatient.getBirthday());
     }
 
-    public Patient updatePassword(String email, String password) {
-        return patientRepository.updatePassword(email, password)
+    public void updatePassword(String email, String password) {
+        Patient patient = patientRepository.findByEmail(email)
                 .orElseThrow(PatientNotFoundException::new);
+
+        patient.setPassword(password);
     }
 }
