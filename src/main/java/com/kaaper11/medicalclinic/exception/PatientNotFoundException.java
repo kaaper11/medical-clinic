@@ -1,7 +1,9 @@
 package com.kaaper11.medicalclinic.exception;
 
-public class PatientNotFoundException extends RuntimeException {
-    public PatientNotFoundException() {
-        super("Patient not found!");
+import org.springframework.http.HttpStatus;
+
+public class PatientNotFoundException extends MedicalClinicException {
+    public PatientNotFoundException(String email) {
+        super(HttpStatus.NOT_FOUND, "Patient with email " + email + " not found");
     }
 }

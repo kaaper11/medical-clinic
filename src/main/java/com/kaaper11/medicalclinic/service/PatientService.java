@@ -25,11 +25,11 @@ public class PatientService {
     public PatientDto getPatientByEmail(String email) {
         return patientRepository.findByEmail(email)
                 .map(patientMapper::patientToPatientDto)
-                .orElseThrow(PatientNotFoundException::new);
+                .orElseThrow(() -> new PatientNotFoundException(email));
     }
 
     public PatientDto addPatient(PatientDto patient) {
-        Patient savedPatient =  patientRepository.save(patientMapper.patientDtoToPatient(patient));
+        Patient savedPatient = patientRepository.save(patientMapper.patientDtoToPatient(patient));
         return patientMapper.patientToPatientDto(savedPatient);
     }
 
@@ -39,7 +39,7 @@ public class PatientService {
 
     public void updatePatient(String email, PatientDto updatedPatient) {
         Patient patient = patientRepository.findByEmail(email)
-                .orElseThrow(PatientNotFoundException::new);
+                .orElseThrow(() -> new PatientNotFoundException(email));
 
         patient.setEmail(updatedPatient.email());
         patient.setPassword(updatedPatient.password());
@@ -52,7 +52,7 @@ public class PatientService {
 
     public void updatePassword(String email, String password) {
         Patient patient = patientRepository.findByEmail(email)
-                .orElseThrow(PatientNotFoundException::new);
+                .orElseThrow(() -> new PatientNotFoundException(email));
 
         patient.setPassword(password);
     }
