@@ -1,7 +1,6 @@
 package com.kaaper11.medicalclinic.controller;
 
 import com.kaaper11.medicalclinic.dto.ErrorMessageDto;
-import com.kaaper11.medicalclinic.dto.PasswordRequest;
 import com.kaaper11.medicalclinic.dto.PatientDto;
 import com.kaaper11.medicalclinic.service.PatientService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -80,18 +79,5 @@ public class PatientController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void updatePatient(@PathVariable String email, @RequestBody PatientDto patient) {
         patientService.updatePatient(email, patient);
-    }
-
-    @Operation(summary = "Update password for the patient with the specified email address.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "204", description = "Password successfully updated"),
-            @ApiResponse(responseCode = "404", description = "Patient with the specified email was not found",
-                    content = @Content(schema = @Schema(implementation = ErrorMessageDto.class))),
-            @ApiResponse(responseCode = "500", description = "Internal server error", content = @Content)
-    })
-    @PatchMapping("/{email}")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    void updatePassword(@PathVariable String email, @RequestBody PasswordRequest passwordRequest) {
-        patientService.updatePassword(email, passwordRequest.password());
     }
 }

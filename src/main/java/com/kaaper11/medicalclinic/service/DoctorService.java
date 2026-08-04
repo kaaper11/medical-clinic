@@ -1,0 +1,83 @@
+package com.kaaper11.medicalclinic.service;
+
+import com.kaaper11.medicalclinic.dto.DoctorDto;
+import com.kaaper11.medicalclinic.entity.Clinic;
+import com.kaaper11.medicalclinic.entity.Doctor;
+import com.kaaper11.medicalclinic.exception.ClinicNotFoundException;
+import com.kaaper11.medicalclinic.exception.DoctorNotFoundException;
+import com.kaaper11.medicalclinic.mapper.ClinicMapper;
+import com.kaaper11.medicalclinic.mapper.DoctorMapper;
+import com.kaaper11.medicalclinic.repository.ClinicJpaRepository;
+import com.kaaper11.medicalclinic.repository.DoctorJpaRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+public class DoctorService {
+    private final DoctorMapper doctorMapper;
+    private final ClinicMapper clinicMapper;
+    private final DoctorJpaRepository doctorJpaRepository;
+    private final ClinicJpaRepository clinicJpaRepository;
+
+    public List<DoctorDto> getAllDoctors() {
+        return doctorJpaRepository.findAll().stream()
+                .map(doctorMapper::doctorToDoctorDto)
+                .toList();
+    }
+
+    public DoctorDto getDoctorByEmail(String email) {
+        return doctorJpaRepository.findByUserEmail(email)
+                .map(doctorMapper::doctorToDoctorDto)
+                .orElseThrow(() -> new DoctorNotFoundException(email));
+    }
+
+
+    public DoctorDto addDoctor(DoctorDto doctorDto) {
+
+        Doctor doctor = doctorMapper.doctorDtoToDoctor(doctorDto);
+
+        Doctor savedDoctor = doctorJpaRepository.save(doctor);
+
+        return doctorMapper.doctorToDoctorDto(savedDoctor);
+    }
+
+
+    public void deleteDoctor(String email) {
+
+        Doctor doctor = doctorJpaRepository.findByUserEmail(email)
+                .orElseThrow(() -> new DoctorNotFoundException(email));
+
+        doctorJpaRepository.delete(doctor);
+    }
+
+
+    public void updateDoctor(String email, DoctorDto updatedDoctor) {
+
+        Doctor doctor = doctorJpaRepository.findByUserEmail(email)
+                .orElseThrow(() -> new DoctorNotFoundException(email));
+
+        doctor.setClinics(updatedDoctor.clinics()
+                .stream()
+                .map(clinicMapper::clinicDtoToClinic)
+                .toList());
+        doctor.setSpecialization(updatedDoctor.specialization());
+
+        doctorJpaRepository.save(doctor);
+    }
+
+    public void assignClinicToDoctor(String email, Long clinicId) {
+
+        Doctor doctor = doctorJpaRepository.findByUserEmail(email)
+                .orElseThrow(() -> new DoctorNotFoundException(email));
+
+        Clinic clinic = clinicJpaRepository.findById(clinicId)
+                .orElseThrow(() -> new ClinicNotFoundException(clinicId));
+
+        doctor.getClinics().add(clinic);
+
+        doctorJpaRepository.save(doctor);
+    }
+}
