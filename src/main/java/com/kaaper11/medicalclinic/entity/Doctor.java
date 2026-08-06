@@ -35,4 +35,7 @@ public class Doctor {
             inverseJoinColumns = {@JoinColumn(name = "clinic_id")}
     )
     private List<Clinic> clinics = new ArrayList<>();
+
+    @OneToMany(mappedBy = "doctor")
+    private List<Visit> visits = new ArrayList<>();
 }
