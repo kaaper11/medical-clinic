@@ -28,7 +28,7 @@ public class Doctor {
     @JoinColumn(name = "user_id", nullable = false, unique = true)
     private User user;
 
-    @ManyToMany
+    @ManyToMany(cascade = {CascadeType.DETACH, CascadeType.MERGE, CascadeType.PERSIST, CascadeType.REFRESH})
     @JoinTable(
             name = "doctor_clinic",
             joinColumns = {@JoinColumn(name = "doctor_id")},
@@ -36,6 +36,7 @@ public class Doctor {
     )
     private List<Clinic> clinics = new ArrayList<>();
 
-    @OneToMany(mappedBy = "doctor")
+    @OneToMany(mappedBy = "doctor", cascade = {CascadeType.DETACH, CascadeType.MERGE, CascadeType.PERSIST,
+            CascadeType.REFRESH})
     private List<Visit> visits = new ArrayList<>();
 }

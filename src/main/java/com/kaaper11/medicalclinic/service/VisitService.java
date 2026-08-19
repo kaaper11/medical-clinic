@@ -6,6 +6,7 @@ import com.kaaper11.medicalclinic.dto.VisitResponseDto;
 import com.kaaper11.medicalclinic.entity.Doctor;
 import com.kaaper11.medicalclinic.entity.Patient;
 import com.kaaper11.medicalclinic.entity.Visit;
+import com.kaaper11.medicalclinic.enums.UserStatus;
 import com.kaaper11.medicalclinic.exception.*;
 import com.kaaper11.medicalclinic.mapper.VisitMapper;
 import com.kaaper11.medicalclinic.repository.DoctorJpaRepository;
@@ -13,6 +14,7 @@ import com.kaaper11.medicalclinic.repository.PatientJpaRepository;
 import com.kaaper11.medicalclinic.repository.VisitJpaRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -27,6 +29,7 @@ public class VisitService {
     private final DoctorJpaRepository doctorRepository;
 
 
+    @Transactional
     public VisitDto addVisit(CreateVisitDto dto) {
         if (dto.visitStartDate() == null || dto.visitEndDate() == null) {
             throw new VisitDateTimeIsNull();
@@ -37,11 +40,19 @@ public class VisitService {
         }
 
         if (dto.visitStartDate().isBefore(LocalDateTime.now())) {
-            throw new VisitInPastException(null);
+            throw new VisitInPastException();
         }
 
         Doctor doctor = doctorRepository.findById(dto.doctorId())
+                .map(doctor1 -> {
+                    if(doctor1.getUser().getUserStatus() == UserStatus.INACTIVE) {
+                        throw new DoctorNotFoundException();
+                    }
+                    return doctor1;
+                })
                 .orElseThrow(DoctorNotFoundException::new);
+
+//        doctorRepository.delete(doctor);
 
         boolean exists = visitJpaRepository.existsByDoctorIdAndVisitEndDateAfterAndVisitStartDateBefore(
                 doctor.getId(),
@@ -65,6 +76,7 @@ public class VisitService {
     }
 
 
+    @Transactional
     public VisitResponseDto bookVisit(Long visitId, Long patientId) {
         Visit visit = visitJpaRepository.findById(visitId)
                 .orElseThrow(VisitNotFoundException::new);
@@ -72,8 +84,16 @@ public class VisitService {
         Patient patient = patientRepository.findById(patientId)
                 .orElseThrow(PatientNotFoundException::new);
 
+        doctorRepository.findById(visit.getDoctor().getId())
+                .map(doctor1 -> {
+                    if(doctor1.getUser().getUserStatus() == UserStatus.INACTIVE) {
+                        throw new DoctorNotFoundException();
+                    }
+                    return doctor1;
+                });
+
         if (visit.getVisitStartDate().isBefore(LocalDateTime.now())) {
-            throw new VisitInPastException(visit.getId());
+            throw new VisitInPastException();
         }
 
         if (visit.getPatient() != null) {
@@ -86,6 +106,7 @@ public class VisitService {
         return visitMapper.mapToResponseDto(savedVisit);
     }
 
+    @Transactional
     public List<VisitResponseDto> getVisitsByPatientId(Long patientId) {
         patientRepository.findById(patientId)
                 .orElseThrow(PatientNotFoundException::new);

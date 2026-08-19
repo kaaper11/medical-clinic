@@ -1,6 +1,7 @@
 package com.kaaper11.medicalclinic.service;
 
 import com.kaaper11.medicalclinic.dto.PatientDto;
+import com.kaaper11.medicalclinic.enums.UserStatus;
 import com.kaaper11.medicalclinic.exception.PatientNotFoundException;
 import com.kaaper11.medicalclinic.mapper.PatientMapper;
 import com.kaaper11.medicalclinic.entity.Patient;
@@ -20,6 +21,7 @@ public class PatientService {
 
     public List<PatientDto> getAllPatients() {
         return patientJpaRepository.findAll().stream()
+                .filter(patient -> patient.getUser().getUserStatus() == UserStatus.ACTIVE)
                 .map(patientMapper::patientToPatientDto)
                 .toList();
     }
@@ -27,6 +29,7 @@ public class PatientService {
 
     public PatientDto getPatientByEmail(String email) {
         return patientJpaRepository.findByUserEmail(email)
+                .filter(patient -> patient.getUser().getUserStatus() == UserStatus.ACTIVE)
                 .map(patientMapper::patientToPatientDto)
                 .orElseThrow(() -> new PatientNotFoundException(email));
     }
@@ -47,13 +50,20 @@ public class PatientService {
         Patient patient = patientJpaRepository.findByUserEmail(email)
                 .orElseThrow(() -> new PatientNotFoundException(email));
 
-        patientJpaRepository.delete(patient);
+        patient.getUser().setUserStatus(UserStatus.INACTIVE);
+        patientJpaRepository.save(patient);
     }
 
 
     public void updatePatient(String email, PatientDto updatedPatient) {
 
         Patient patient = patientJpaRepository.findByUserEmail(email)
+                .map(patient1 -> {
+                    if (patient1.getUser().getUserStatus() == UserStatus.INACTIVE) {
+                        throw new PatientNotFoundException(email);
+                    }
+                    return patient1;
+                })
                 .orElseThrow(() -> new PatientNotFoundException(email));
 
         patient.setIdCardNo(updatedPatient.idCardNo());

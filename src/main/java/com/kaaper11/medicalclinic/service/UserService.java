@@ -29,15 +29,6 @@ public class UserService {
                 .orElseThrow(() -> new UserNotFoundException(id));
     }
 
-    public void deleteUserById(Long id) {
-        userJpaRepository.findById(id).ifPresent(userJpaRepository::delete);
-    }
-
-    public UserDto createUser(UserDto userDto) {
-        User savedUser = userJpaRepository.save(userMapper.userDtoToUser(userDto));
-        return userMapper.userToUserDto(savedUser);
-    }
-
     public void updateUser(Long id, UserDto userDto) {
         User user = userJpaRepository.findById(id)
                 .orElseThrow(() -> new UserNotFoundException(id));

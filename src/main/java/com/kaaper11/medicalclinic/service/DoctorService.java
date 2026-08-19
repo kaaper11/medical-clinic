@@ -3,6 +3,7 @@ package com.kaaper11.medicalclinic.service;
 import com.kaaper11.medicalclinic.dto.DoctorDto;
 import com.kaaper11.medicalclinic.entity.Clinic;
 import com.kaaper11.medicalclinic.entity.Doctor;
+import com.kaaper11.medicalclinic.enums.UserStatus;
 import com.kaaper11.medicalclinic.exception.ClinicNotFoundException;
 import com.kaaper11.medicalclinic.exception.DoctorNotFoundException;
 import com.kaaper11.medicalclinic.mapper.ClinicMapper;
@@ -24,12 +25,14 @@ public class DoctorService {
 
     public List<DoctorDto> getAllDoctors() {
         return doctorJpaRepository.findAll().stream()
+                .filter(doctor -> doctor.getUser().getUserStatus() == UserStatus.ACTIVE)
                 .map(doctorMapper::doctorToDoctorDto)
                 .toList();
     }
 
     public DoctorDto getDoctorByEmail(String email) {
         return doctorJpaRepository.findByUserEmail(email)
+                .filter(doctor -> doctor.getUser().getUserStatus() == UserStatus.ACTIVE)
                 .map(doctorMapper::doctorToDoctorDto)
                 .orElseThrow(() -> new DoctorNotFoundException(email));
     }
@@ -50,13 +53,20 @@ public class DoctorService {
         Doctor doctor = doctorJpaRepository.findByUserEmail(email)
                 .orElseThrow(() -> new DoctorNotFoundException(email));
 
-        doctorJpaRepository.delete(doctor);
+        doctor.getUser().setUserStatus(UserStatus.INACTIVE);
+        doctorJpaRepository.save(doctor);
     }
 
 
     public void updateDoctor(String email, DoctorDto updatedDoctor) {
 
         Doctor doctor = doctorJpaRepository.findByUserEmail(email)
+                .map(doctor1 -> {
+                    if(doctor1.getUser().getUserStatus() == UserStatus.INACTIVE) {
+                        throw new DoctorNotFoundException(email);
+                    }
+                    return doctor1;
+                })
                 .orElseThrow(() -> new DoctorNotFoundException(email));
 
         doctor.setClinics(updatedDoctor.clinics()
@@ -71,6 +81,12 @@ public class DoctorService {
     public void assignClinicToDoctor(String email, Long clinicId) {
 
         Doctor doctor = doctorJpaRepository.findByUserEmail(email)
+                .map(doctor1 -> {
+                    if(doctor1.getUser().getUserStatus() == UserStatus.INACTIVE) {
+                        throw new DoctorNotFoundException(email);
+                    }
+                    return doctor1;
+                })
                 .orElseThrow(() -> new DoctorNotFoundException(email));
 
         Clinic clinic = clinicJpaRepository.findById(clinicId)

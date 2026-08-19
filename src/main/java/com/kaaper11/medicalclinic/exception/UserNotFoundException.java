@@ -4,6 +4,6 @@ import org.springframework.http.HttpStatus;
 
 public class UserNotFoundException extends MedicalClinicException {
     public UserNotFoundException(Long id) {
-        super(HttpStatus.NOT_FOUND, "Patient with id " + id + " not found");
+        super(HttpStatus.NOT_FOUND, "User with id " + id + " not found");
     }
 }
