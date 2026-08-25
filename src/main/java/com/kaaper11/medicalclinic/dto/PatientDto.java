@@ -1,10 +1,7 @@
 package com.kaaper11.medicalclinic.dto;
 
-public record PatientDto(String email,
-                         String password,
+public record PatientDto(Long id,
                          String idCardNo,
-                         String firstName,
-                         String lastName,
-                         String phoneNumber,
-                         String birthday) {
+                         String birthday,
+                         UserDto user) {
 }
