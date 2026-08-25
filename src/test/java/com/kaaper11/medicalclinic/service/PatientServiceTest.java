@@ -56,7 +56,7 @@ public class PatientServiceTest {
         List<Patient> patients = List.of(patient, patient1);
         when(patientJpaRepository.findAll()).thenReturn(patients);
         //when
-        List<PatientDto> result = patientService.getAllPatients();
+        List<PatientDto> result = patientService.getAllPatients(0, 2);
         //then
         Assertions.assertAll(
                 () -> Assertions.assertEquals(2, result.size()),

@@ -6,6 +6,9 @@ import com.kaaper11.medicalclinic.mapper.UserMapper;
 import com.kaaper11.medicalclinic.entity.User;
 import com.kaaper11.medicalclinic.repository.UserJpaRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -17,8 +20,9 @@ public class UserService {
     private final UserJpaRepository userJpaRepository;
     private final UserMapper userMapper;
 
-    public List<UserDto> getAllUsers() {
-        return userJpaRepository.findAll().stream()
+    public List<UserDto> getAllUsers(int page, int size) {
+        Pageable pageable = PageRequest.of(page, size, Sort.by("email"));
+        return userJpaRepository.findAll(pageable).stream()
                 .map(userMapper::userToUserDto)
                 .collect(Collectors.toList());
     }

@@ -26,8 +26,8 @@ public class PatientController {
             @ApiResponse(responseCode = "500", description = "Internal server error", content = @Content)
     })
     @GetMapping
-    List<PatientDto> getAllPatients() {
-        return patientService.getAllPatients();
+    List<PatientDto> getAllPatients(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "2") int size) {
+        return patientService.getAllPatients(page, size);
     }
 
     @Operation(summary = "Get patient from repository by its email")

@@ -40,7 +40,7 @@ public class ClinicServiceTest {
         when(clinicJpaRepository.findAll()).thenReturn(List.of(clinic, clinic1));
 
         // when
-        List<ClinicDto> clinicDtos = clinicService.getAllClinics();
+        List<ClinicDto> clinicDtos = clinicService.getAllClinics(0, 2);
 
         // then
         Assertions.assertAll(

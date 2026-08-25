@@ -2,6 +2,7 @@ package com.kaaper11.medicalclinic.controller;
 
 import com.kaaper11.medicalclinic.dto.DoctorDto;
 import com.kaaper11.medicalclinic.dto.ErrorMessageDto;
+import com.kaaper11.medicalclinic.dto.PageDto;
 import com.kaaper11.medicalclinic.service.DoctorService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -27,8 +28,8 @@ public class DoctorController {
             @ApiResponse(responseCode = "500", description = "Internal server error", content = @Content)
     })
     @GetMapping
-    List<DoctorDto> getAllDoctors() {
-        return doctorService.getAllDoctors();
+    PageDto<DoctorDto> getAllDoctors(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "2") int size) {
+        return doctorService.getAllDoctors(page, size);
     }
 
     @Operation(summary = "Get doctor from repository by its email")

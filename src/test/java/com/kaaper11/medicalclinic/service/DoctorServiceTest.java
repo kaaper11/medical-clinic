@@ -64,7 +64,7 @@ public class DoctorServiceTest {
         when(doctorJpaRepository.findAll()).thenReturn(List.of(doctor,doctor1));
 
         //when
-        List<DoctorDto> doctors = doctorService.getAllDoctors();
+        List<DoctorDto> doctors = doctorService.getAllDoctors(0, 2);
 
         //then
         Assertions.assertAll(

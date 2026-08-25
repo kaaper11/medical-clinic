@@ -28,8 +28,8 @@ public class UserController {
             @ApiResponse(responseCode = "500", description = "Internal server error", content = @Content)
     })
     @GetMapping
-    List<UserDto> getAllUsers() {
-        return userService.getAllUsers();
+    List<UserDto> getAllUsers(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "2") int size) {
+        return userService.getAllUsers(page, size);
     }
 
 

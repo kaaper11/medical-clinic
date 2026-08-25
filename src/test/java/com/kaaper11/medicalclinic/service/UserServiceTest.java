@@ -43,7 +43,7 @@ public class UserServiceTest {
         when(userJpaRepository.findAll()).thenReturn(List.of(user, user1));
 
         //when
-        List<UserDto> allUsers = userService.getAllUsers();
+        List<UserDto> allUsers = userService.getAllUsers(0, 2);
 
         //then
         Assertions.assertAll(

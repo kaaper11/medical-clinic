@@ -27,8 +27,8 @@ public class ClinicController {
             @ApiResponse(responseCode = "500", description = "Internal server error", content = @Content)
     })
     @GetMapping
-    List<ClinicDto> getAllClinics() {
-        return clinicService.getAllClinics();
+    List<ClinicDto> getAllClinics(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "2") int size) {
+        return clinicService.getAllClinics(page, size);
     }
 
     @Operation(summary = "Get clinic from repository by its id")

@@ -1,6 +1,7 @@
 package com.kaaper11.medicalclinic.service;
 
 import com.kaaper11.medicalclinic.dto.DoctorDto;
+import com.kaaper11.medicalclinic.dto.PageDto;
 import com.kaaper11.medicalclinic.entity.Clinic;
 import com.kaaper11.medicalclinic.entity.Doctor;
 import com.kaaper11.medicalclinic.enums.UserStatus;
@@ -11,6 +12,9 @@ import com.kaaper11.medicalclinic.mapper.DoctorMapper;
 import com.kaaper11.medicalclinic.repository.ClinicJpaRepository;
 import com.kaaper11.medicalclinic.repository.DoctorJpaRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -23,11 +27,14 @@ public class DoctorService {
     private final DoctorJpaRepository doctorJpaRepository;
     private final ClinicJpaRepository clinicJpaRepository;
 
-    public List<DoctorDto> getAllDoctors() {
-        return doctorJpaRepository.findAll().stream()
-                .filter(doctor -> doctor.getUser().getUserStatus() == UserStatus.ACTIVE)
-                .map(doctorMapper::doctorToDoctorDto)
-                .toList();
+    public PageDto<DoctorDto> getAllDoctors(int page, int size) {
+        Pageable pageable = PageRequest.of(page, size, Sort.by("user.email"));
+
+         List<DoctorDto> doctorDtos = doctorJpaRepository.findAll(pageable).stream()
+                                        .filter(doctor -> doctor.getUser().getUserStatus() == UserStatus.ACTIVE)
+                                        .map(doctorMapper::doctorToDoctorDto)
+                                        .toList();
+         return new PageDto<>(doctorDtos, pageable.getPageNumber(), pageable.getPageSize(), pageable.);
     }
 
     public DoctorDto getDoctorByEmail(String email) {

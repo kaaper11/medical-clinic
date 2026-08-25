@@ -7,6 +7,9 @@ import com.kaaper11.medicalclinic.mapper.PatientMapper;
 import com.kaaper11.medicalclinic.entity.Patient;
 import com.kaaper11.medicalclinic.repository.PatientJpaRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -19,8 +22,9 @@ public class PatientService {
     private final PatientMapper patientMapper;
 
 
-    public List<PatientDto> getAllPatients() {
-        return patientJpaRepository.findAll().stream()
+    public List<PatientDto> getAllPatients(int page, int size) {
+        Pageable pageable = PageRequest.of(page, size, Sort.by("user.email"));
+        return patientJpaRepository.findAll(pageable).stream()
                 .filter(patient -> patient.getUser().getUserStatus() == UserStatus.ACTIVE)
                 .map(patientMapper::patientToPatientDto)
                 .toList();

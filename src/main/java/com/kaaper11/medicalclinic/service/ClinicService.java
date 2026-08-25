@@ -6,7 +6,11 @@ import com.kaaper11.medicalclinic.exception.ClinicNotFoundException;
 import com.kaaper11.medicalclinic.mapper.ClinicMapper;
 import com.kaaper11.medicalclinic.repository.ClinicJpaRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+
 
 import java.util.List;
 
@@ -16,8 +20,9 @@ public class ClinicService {
     private final ClinicMapper clinicMapper;
     private final ClinicJpaRepository clinicJpaRepository;
 
-    public List<ClinicDto> getAllClinics() {
-        return clinicJpaRepository.findAll().stream()
+    public List<ClinicDto> getAllClinics(int page, int size) {
+        Pageable pageable = PageRequest.of(page, size, Sort.by("name"));
+        return clinicJpaRepository.findAll(pageable).stream()
                 .map(clinicMapper::clinicToClinicDto)
                 .toList();
     }
